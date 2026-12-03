@@ -100,6 +100,8 @@ class GovQueryResource extends Resource
                     ->date('d M Y')
                     ->color(fn ($record) => $record->status === 'open' && $record->sla_due_on && $record->sla_due_on->isPast() ? 'danger' : null),
                 TextColumn::make('reply_on')->date('d M Y')->placeholder('Pending'),
+                TextColumn::make('file.inspection_date')->label('Inspection Date')->date('d M Y')->placeholder('—')->toggleable(),
+                TextColumn::make('file.inspection_outcome')->label('Inspection Outcome')->placeholder('—')->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('status')->options([

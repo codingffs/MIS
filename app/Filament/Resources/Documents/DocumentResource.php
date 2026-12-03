@@ -121,6 +121,12 @@ class DocumentResource extends Resource
                 SelectFilter::make('file_id')->relationship('file', 'file_no')->label('File'),
             ])
             ->recordActions([
+                Action::make('download')
+                    ->label('View File')
+                    ->icon(Heroicon::OutlinedArrowDownTray)
+                    ->color('info')
+                    ->visible(fn (Document $record) => filled($record->path))
+                    ->url(fn (Document $record) => asset('storage/' . $record->path), shouldOpenInNewTab: true),
                 Action::make('verify')
                     ->label('Verify')
                     ->icon(Heroicon::OutlinedCheckBadge)

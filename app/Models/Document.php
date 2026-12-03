@@ -29,6 +29,18 @@ class Document extends Model
         'verified_at' => 'datetime',
     ];
 
+    protected static function booted(): void
+    {
+        static::updating(function (Document $doc) {
+            if ($doc->isDirty('path') && $doc->getOriginal('path') && $doc->path) {
+                $doc->version = ((int) $doc->getOriginal('version')) + 1;
+                if ($doc->status === 'pending' || $doc->status === 'rejected') {
+                    $doc->status = 'received';
+                }
+            }
+        });
+    }
+
     public function file(): BelongsTo
     {
         return $this->belongsTo(ClientFile::class, 'file_id');

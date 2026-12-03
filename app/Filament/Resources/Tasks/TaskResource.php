@@ -90,7 +90,28 @@ class TaskResource extends Resource
                     ->date('d M Y')
                     ->sortable()
                     ->color(fn ($record) => ! $record->done_on && $record->due_on && $record->due_on->isPast() ? 'danger' : null),
-                TextColumn::make('done_on')->label('Completed')->dateTime('d M Y')->placeholder('Pending'),
+                TextColumn::make('task_status')
+                    ->label('Status')
+                    ->getStateUsing(function ($record) {
+                        if ($record->done_on) {
+                            return 'Completed';
+                        }
+                        if ($record->due_on && $record->due_on->isPast() && ! $record->due_on->isToday()) {
+                            return 'Overdue';
+                        }
+                        if ($record->due_on && $record->due_on->isToday()) {
+                            return 'Due Today';
+                        }
+                        return 'Upcoming';
+                    })
+                    ->badge()
+                    ->color(fn (string $state) => match ($state) {
+                        'Completed' => 'success',
+                        'Overdue' => 'danger',
+                        'Due Today' => 'warning',
+                        default => 'info',
+                    }),
+                TextColumn::make('done_on')->label('Completed At')->dateTime('d M Y')->placeholder('Pending')->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 TernaryFilter::make('done_on')->label('Completion')->nullable(),
