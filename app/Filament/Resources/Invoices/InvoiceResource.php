@@ -47,8 +47,20 @@ class InvoiceResource extends Resource
                         ->default(fn () => Invoice::nextInvoiceNo())
                         ->disabled()
                         ->dehydrated(),
-                    Select::make('client_id')->relationship('client', 'name')->searchable()->preload()->required(),
-                    Select::make('file_id')->relationship('file', 'file_no')->searchable()->preload(),
+                    Select::make('client_id')
+                        ->relationship('client', 'name')
+                        ->searchable()
+                        ->preload()
+                        ->live()
+                        ->afterStateUpdated(fn (callable $set) => $set('file_id', null))
+                        ->required(),
+                    Select::make('file_id')
+                        ->label('File')
+                        ->options(fn ($get) => $get('client_id')
+                            ? \App\Models\ClientFile::where('client_id', $get('client_id'))->pluck('file_no', 'id')
+                            : [])
+                        ->placeholder('Select Client first')
+                        ->searchable(),
                     DatePicker::make('invoice_date')->required()->default(now()),
                     DatePicker::make('due_date')->default(now()->addDays(15)),
                     TextInput::make('amount')->numeric()->prefix('₹')->required()->minValue(0),
@@ -68,6 +80,15 @@ class InvoiceResource extends Resource
                 TextColumn::make('file.file_no')->label('File No.')->placeholder('—'),
                 TextColumn::make('invoice_date')->date('d M Y'),
                 TextColumn::make('total_amount')->money('INR')->sortable(),
+                TextColumn::make('paid_amount')
+                    ->label('Paid')
+                    ->getStateUsing(fn (Invoice $record) => (float) $record->receipts()->sum('amount'))
+                    ->money('INR'),
+                TextColumn::make('outstanding_amount')
+                    ->label('Outstanding')
+                    ->getStateUsing(fn (Invoice $record) => max(0, (float) $record->total_amount - (float) $record->receipts()->sum('amount')))
+                    ->money('INR')
+                    ->color(fn ($state) => $state > 0 ? 'danger' : 'success'),
                 TextColumn::make('status')->badge()->color(fn (string $state) => match ($state) {
                     'paid' => 'success',
                     'partial' => 'warning',

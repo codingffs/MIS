@@ -47,9 +47,36 @@ class ReceiptResource extends Resource
                         ->default(fn () => Receipt::nextReceiptNo())
                         ->disabled()
                         ->dehydrated(),
-                    Select::make('invoice_id')->relationship('invoice', 'invoice_no')->searchable()->preload(),
-                    Select::make('client_id')->relationship('client', 'name')->searchable()->preload()->required(),
-                    Select::make('file_id')->relationship('file', 'file_no')->searchable()->preload(),
+                    Select::make('client_id')
+                        ->relationship('client', 'name')
+                        ->searchable()
+                        ->preload()
+                        ->live()
+                        ->afterStateUpdated(function (callable $set) {
+                            $set('invoice_id', null);
+                            $set('file_id', null);
+                        })
+                        ->required(),
+                    Select::make('invoice_id')
+                        ->label('Invoice')
+                        ->options(fn ($get) => $get('client_id')
+                            ? \App\Models\Invoice::where('client_id', $get('client_id'))->pluck('invoice_no', 'id')
+                            : \App\Models\Invoice::pluck('invoice_no', 'id'))
+                        ->searchable()
+                        ->live()
+                        ->afterStateUpdated(function ($state, callable $set) {
+                            if ($state && ($inv = \App\Models\Invoice::find($state))) {
+                                $set('client_id', $inv->client_id);
+                                $set('file_id', $inv->file_id);
+                            }
+                        }),
+                    Select::make('file_id')
+                        ->label('File')
+                        ->options(fn ($get) => $get('client_id')
+                            ? \App\Models\ClientFile::where('client_id', $get('client_id'))->pluck('file_no', 'id')
+                            : [])
+                        ->placeholder('Select Client first')
+                        ->searchable(),
                     TextInput::make('amount')->numeric()->prefix('₹')->required(),
                     DatePicker::make('receipt_date')->required()->default(now()),
                     Select::make('mode')->options([

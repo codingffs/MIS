@@ -75,6 +75,19 @@ class SchemeResource extends Resource
                 ->columns(4)
                 ->columnSpanFull()
                 ->collapsed(),
+            Repeater::make('checklistItems')
+                ->relationship('checklistItems')
+                ->label('Document Checklist Template')
+                ->schema([
+                    TextInput::make('name')->label('Document Name')->required()->columnSpan(2),
+                    TextInput::make('category')->default('General')->required(),
+                    TextInput::make('sort_order')->numeric()->default(0),
+                    Toggle::make('mandatory')->default(true),
+                    Toggle::make('has_expiry')->label('Has Expiry Date')->default(false),
+                ])
+                ->columns(3)
+                ->columnSpanFull()
+                ->collapsed(),
         ]);
     }
 
