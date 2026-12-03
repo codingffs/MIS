@@ -54,7 +54,9 @@ class MisReportService
             ->when(! empty($f['taluka_category']), fn ($q) => $q->where('taluka_category', $f['taluka_category']))
             ->when(! empty($f['unit_type']), fn ($q) => $q->where('unit_type', $f['unit_type']))
             ->when(! empty($f['district_id']), fn ($q) => $q->whereHas('taluka', fn ($t) => $t->where('district_id', $f['district_id'])))
-            ->when(! empty($f['component']), fn ($q) => $q->whereHas('components', fn ($c) => $c->where('component', $f['component'])));
+            ->when(! empty($f['component']), fn ($q) => $q->whereHas('components', fn ($c) => $c
+                ->where('component', $f['component'])
+                ->where(fn ($w) => $w->where('eligible_amt', '>', 0)->orWhere('sanctioned_amt', '>', 0))));
     }
 
     protected function stageSummary(array $f): array

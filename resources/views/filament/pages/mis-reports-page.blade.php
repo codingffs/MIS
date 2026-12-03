@@ -176,7 +176,14 @@
             </div>
 
             <div class="vgip-rep-bar">
-                <h2 style="font-size: 16px; font-weight: 700; color: #0f172a; margin: 0;">{{ $report['title'] }}</h2>
+                <div>
+                    <h2 style="font-size: 16px; font-weight: 700; color: #0f172a; margin: 0;">{{ $report['title'] }}</h2>
+                    @if(array_filter($this->getFilters()))
+                        <div style="font-size: 11.5px; color: #0b3b75; margin-top: 2px; font-weight: 600;">
+                            Active filters applied &mdash; click "Reset Filters" to view all records.
+                        </div>
+                    @endif
+                </div>
                 <div style="display: flex; gap: 8px;">
                     <button type="button" wire:click="resetFilters" style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer;">
                         Reset Filters
