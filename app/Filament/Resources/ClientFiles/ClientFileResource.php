@@ -69,7 +69,13 @@ class ClientFileResource extends Resource
     public static function canCreate(): bool
     {
         $user = auth()->user();
-        return $user && ! $user->hasRole([User::ROLE_CLIENT, User::ROLE_ACCOUNTS]);
+        return $user && ! $user->hasRole([User::ROLE_CLIENT, User::ROLE_ACCOUNTS, User::ROLE_DOCUMENT_STAFF]);
+    }
+
+    public static function canEdit(\Illuminate\Database\Eloquent\Model $record): bool
+    {
+        $user = auth()->user();
+        return $user && ! $user->hasRole([User::ROLE_CLIENT, User::ROLE_ACCOUNTS, User::ROLE_DOCUMENT_STAFF]);
     }
 
     public static function form(Schema $schema): Schema

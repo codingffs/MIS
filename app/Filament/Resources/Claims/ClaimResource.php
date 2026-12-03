@@ -48,9 +48,14 @@ class ClaimResource extends Resource
         return $query;
     }
 
+    public static function canAccess(): bool
+    {
+        return ! auth()->user()?->hasRole([User::ROLE_CLIENT, User::ROLE_DOCUMENT_STAFF]);
+    }
+
     public static function canCreate(): bool
     {
-        return ! auth()->user()?->hasRole(User::ROLE_CLIENT);
+        return ! auth()->user()?->hasRole([User::ROLE_CLIENT, User::ROLE_DOCUMENT_STAFF]);
     }
 
     public static function form(Schema $schema): Schema

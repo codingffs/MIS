@@ -53,6 +53,29 @@ class AdminPanelProvider extends PanelProvider
                             --tw-ring-color: #ef4444 !important;
                             border-color: #ef4444 !important;
                         }
+                        .fi-sidebar-nav,
+                        .vgip-kb-board {
+                            scrollbar-width: thin;
+                            scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+                        }
+                        .fi-sidebar-nav::-webkit-scrollbar,
+                        .vgip-kb-board::-webkit-scrollbar {
+                            width: 5px;
+                            height: 6px;
+                        }
+                        .fi-sidebar-nav::-webkit-scrollbar-track,
+                        .vgip-kb-board::-webkit-scrollbar-track {
+                            background: transparent;
+                        }
+                        .fi-sidebar-nav::-webkit-scrollbar-thumb,
+                        .vgip-kb-board::-webkit-scrollbar-thumb {
+                            background: rgba(148, 163, 184, 0.45);
+                            border-radius: 9999px;
+                        }
+                        .fi-sidebar-nav::-webkit-scrollbar-thumb:hover,
+                        .vgip-kb-board::-webkit-scrollbar-thumb:hover {
+                            background: rgba(100, 116, 139, 0.75);
+                        }
                     </style>
                 '),
             )
