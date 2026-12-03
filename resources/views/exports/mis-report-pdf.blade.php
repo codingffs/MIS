@@ -25,9 +25,10 @@
         </thead>
         <tbody>
             @forelse($rows as $row)
-                <tr>
+                @php $isOverdue = in_array('OVERDUE', $row, true); @endphp
+                <tr style="{{ $isOverdue ? 'background-color: #ffe4e6;' : '' }}">
                     @foreach($row as $cell)
-                        <td>{{ $cell }}</td>
+                        <td style="{{ $cell === 'OVERDUE' ? 'color: #be123c; font-weight: bold;' : '' }}">{{ $cell }}</td>
                     @endforeach
                 </tr>
             @empty

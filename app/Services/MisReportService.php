@@ -53,7 +53,8 @@ class MisReportService
             ->when(! empty($f['executive_id']), fn ($q) => $q->where('assigned_to', $f['executive_id']))
             ->when(! empty($f['taluka_category']), fn ($q) => $q->where('taluka_category', $f['taluka_category']))
             ->when(! empty($f['unit_type']), fn ($q) => $q->where('unit_type', $f['unit_type']))
-            ->when(! empty($f['district_id']), fn ($q) => $q->whereHas('taluka', fn ($t) => $t->where('district_id', $f['district_id'])));
+            ->when(! empty($f['district_id']), fn ($q) => $q->whereHas('taluka', fn ($t) => $t->where('district_id', $f['district_id'])))
+            ->when(! empty($f['component']), fn ($q) => $q->whereHas('components', fn ($c) => $c->where('component', $f['component'])));
     }
 
     protected function stageSummary(array $f): array
@@ -277,11 +278,28 @@ class MisReportService
 
     protected function feeCollection(array $f): array
     {
-        $clients = Client::with(['invoices', 'receipts'])->get();
+        $clients = Client::with(['invoices', 'receipts'])
+            ->when(! empty($f['district_id']), fn ($q) => $q->where('district_id', $f['district_id']))
+            ->when(! empty($f['taluka_category']), fn ($q) => $q->where('taluka_category', $f['taluka_category']))
+            ->when(! empty($f['executive_id']) || ! empty($f['unit_type']), function ($q) use ($f) {
+                $q->whereHas('files', function ($fq) use ($f) {
+                    $fq->when(! empty($f['executive_id']), fn ($x) => $x->where('assigned_to', $f['executive_id']))
+                        ->when(! empty($f['unit_type']), fn ($x) => $x->where('unit_type', $f['unit_type']));
+                });
+            })
+            ->get();
+
         $rows = [];
         foreach ($clients as $c) {
-            $billed = (float) $c->invoices->sum('total_amount');
-            $received = (float) $c->receipts->sum('amount');
+            $invoices = $c->invoices
+                ->when(! empty($f['date_from']), fn ($col) => $col->filter(fn ($i) => $i->invoice_date && $i->invoice_date->toDateString() >= $f['date_from']))
+                ->when(! empty($f['date_to']), fn ($col) => $col->filter(fn ($i) => $i->invoice_date && $i->invoice_date->toDateString() <= $f['date_to']));
+            $receipts = $c->receipts
+                ->when(! empty($f['date_from']), fn ($col) => $col->filter(fn ($r) => $r->receipt_date && $r->receipt_date->toDateString() >= $f['date_from']))
+                ->when(! empty($f['date_to']), fn ($col) => $col->filter(fn ($r) => $r->receipt_date && $r->receipt_date->toDateString() <= $f['date_to']));
+
+            $billed = (float) $invoices->sum('total_amount');
+            $received = (float) $receipts->sum('amount');
             $outstanding = max(0, $billed - $received);
             if ($billed > 0 || $received > 0) {
                 $rows[] = [

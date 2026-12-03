@@ -10,8 +10,18 @@
         }
         .vgip-rep-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(1, minmax(0, 1fr));
             gap: 12px;
+        }
+        @media (min-width: 768px) {
+            .vgip-rep-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (min-width: 1024px) {
+            .vgip-rep-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
         }
         .vgip-rep-label {
             display: block;
@@ -168,6 +178,9 @@
             <div class="vgip-rep-bar">
                 <h2 style="font-size: 16px; font-weight: 700; color: #0f172a; margin: 0;">{{ $report['title'] }}</h2>
                 <div style="display: flex; gap: 8px;">
+                    <button type="button" wire:click="resetFilters" style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer;">
+                        Reset Filters
+                    </button>
                     <button type="button" wire:click="exportExcel" class="vgip-btn-excel">
                         Export Excel (.xlsx)
                     </button>
@@ -190,9 +203,12 @@
                 </thead>
                 <tbody>
                     @forelse($report['rows'] as $row)
-                        <tr>
+                        @php
+                            $isOverdueRow = in_array('OVERDUE', $row, true);
+                        @endphp
+                        <tr style="{{ $isOverdueRow ? 'background: #fff1f2;' : '' }}">
                             @foreach($row as $cell)
-                                <td>{{ $cell }}</td>
+                                <td style="{{ $cell === 'OVERDUE' ? 'color: #be123c; font-weight: 700;' : '' }}">{{ $cell }}</td>
                             @endforeach
                         </tr>
                     @empty

@@ -18,6 +18,8 @@ class MisReportsPage extends Page
 
     protected static ?string $navigationLabel = 'MIS Reports & Exports';
 
+    protected static ?string $title = 'MIS Reports & Exports';
+
     protected static string|\UnitEnum|null $navigationGroup = 'MIS Reports';
 
     protected static ?int $navigationSort = 30;
@@ -36,6 +38,17 @@ class MisReportsPage extends Page
     public static function canAccess(): bool
     {
         return ! auth()->user()?->hasRole(User::ROLE_CLIENT);
+    }
+
+    public function resetFilters(): void
+    {
+        $this->date_from = null;
+        $this->date_to = null;
+        $this->executive_id = null;
+        $this->district_id = null;
+        $this->taluka_category = null;
+        $this->unit_type = null;
+        $this->component = null;
     }
 
     public function getFilters(): array
