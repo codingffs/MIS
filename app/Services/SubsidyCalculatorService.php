@@ -229,6 +229,18 @@ class SubsidyCalculatorService
                 'message' => 'DoCP must be on or after 01.06.2026 for GIP 2026.',
             ];
         }
+        if ($file->scheme_option === 'aatmanirbhar_old' && $file->docp && Carbon::parse($file->docp)->gt(Carbon::parse('2027-10-04'))) {
+            $flags[] = [
+                'type' => 'blocking',
+                'message' => 'Old Aatmanirbhar option is only allowed if DoCP is on or before 04.10.2027.',
+            ];
+        }
+        if (in_array($file->unit_type, ['large', 'mega', 'ultra_mega'], true) && $file->docp && $file->ic_registration_date && Carbon::parse($file->ic_registration_date)->gt(Carbon::parse($file->docp))) {
+            $flags[] = [
+                'type' => 'warning',
+                'message' => 'Large+ units must register with the Industries Commissionerate before DoCP.',
+            ];
+        }
 
         // Step 1 & 3
         $rawTrack = $sector?->track ?? $file->sector_track ?? 'general';

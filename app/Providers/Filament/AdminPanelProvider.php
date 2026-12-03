@@ -37,6 +37,8 @@ class AdminPanelProvider extends PanelProvider
             ->maxContentWidth(Width::Full)
             ->sidebarWidth('16.5rem')
             ->sidebarCollapsibleOnDesktop()
+            ->darkMode(false)
+            ->defaultAvatarProvider(\App\Filament\Avatars\ColorInitialsAvatarProvider::class)
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn (): HtmlString => new HtmlString('
@@ -90,6 +92,11 @@ class AdminPanelProvider extends PanelProvider
                 '),
             )
             ->login(\App\Filament\Pages\Auth\Login::class)
+            ->profile(isSimple: false)
+            ->passwordReset(
+                \App\Filament\Pages\Auth\RequestPasswordReset::class,
+                \App\Filament\Pages\Auth\ResetPassword::class,
+            )
             ->colors([
                 'primary' => Color::hex('#0B3B75'),
                 'success' => Color::Emerald,

@@ -16,6 +16,16 @@ class EditClientFile extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('view_schedule')
+                ->label('Yearly Breakdown')
+                ->icon(Heroicon::OutlinedTableCells)
+                ->color('info')
+                ->modalHeading('GIP 2026 3-Layer Yearly Subsidy Breakdown')
+                ->modalWidth('5xl')
+                ->modalSubmitAction(false)
+                ->modalContent(fn () => view('filament.components.subsidy-schedule-modal', [
+                    'result' => app(SubsidyCalculatorService::class)->calculate($this->record, false),
+                ])),
             Action::make('recalculate')
                 ->label('Recalculate Subsidy')
                 ->icon(Heroicon::OutlinedCalculator)

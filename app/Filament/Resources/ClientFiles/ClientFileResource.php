@@ -234,6 +234,8 @@ class ClientFileResource extends Resource
                             DatePicker::make('pec_deadline')->label('PEC Deadline')->disabled()->dehydrated(),
                             DatePicker::make('extended_investment_end')->label('Inv. Window End')->disabled()->dehydrated(),
                             DatePicker::make('fec_deadline')->label('FEC Deadline')->disabled()->dehydrated(),
+                            TextInput::make('ic_registration_no')->label('IC Registration No. (Large+)'),
+                            DatePicker::make('ic_registration_date')->label('IC Registration Date'),
                             TextInput::make('portal_app_no')->label('Portal App No.'),
                             DatePicker::make('portal_filed_date')->label('Portal Filed Date'),
                             DatePicker::make('inspection_date')->label('Inspection Date'),

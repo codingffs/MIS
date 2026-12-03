@@ -10,5 +10,6 @@ class ExampleTest extends TestCase
     {
         $this->get('/')->assertRedirect('/admin');
         $this->get('/admin/login')->assertStatus(200);
+        $this->get('/admin/password-reset/request')->assertStatus(200);
     }
 }
