@@ -50,9 +50,14 @@ class GovQueryResource extends Resource
         return $query;
     }
 
+    public static function canAccess(): bool
+    {
+        return ! auth()->user()?->hasRole([User::ROLE_CLIENT, User::ROLE_DOCUMENT_STAFF, User::ROLE_ACCOUNTS]);
+    }
+
     public static function canCreate(): bool
     {
-        return ! auth()->user()?->hasRole([User::ROLE_CLIENT, User::ROLE_ACCOUNTS]);
+        return ! auth()->user()?->hasRole([User::ROLE_CLIENT, User::ROLE_ACCOUNTS, User::ROLE_DOCUMENT_STAFF]);
     }
 
     public static function form(Schema $schema): Schema
