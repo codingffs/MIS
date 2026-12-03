@@ -59,7 +59,16 @@ class TaskResource extends Resource
                 ->columnSpanFull()
                 ->columns(4)
                 ->schema([
-                    Select::make('file_id')->relationship('file', 'file_no')->searchable()->preload(),
+                    Select::make('file_id')
+                        ->relationship('file', 'file_no')
+                        ->searchable()
+                        ->preload()
+                        ->live()
+                        ->afterStateUpdated(function ($state, callable $set) {
+                            if ($state && ($assignedTo = \App\Models\ClientFile::whereKey($state)->value('assigned_to'))) {
+                                $set('user_id', $assignedTo);
+                            }
+                        }),
                     Select::make('user_id')->relationship('user', 'name')->searchable()->preload()->required()->default(fn () => auth()->id()),
                     Select::make('priority')->options([
                         'low' => 'Low',

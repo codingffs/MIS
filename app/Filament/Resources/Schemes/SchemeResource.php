@@ -74,7 +74,13 @@ class SchemeResource extends Resource
                 ])
                 ->columns(4)
                 ->columnSpanFull()
-                ->collapsed(),
+                ->collapsed()
+                ->itemLabel(fn (array $state): ?string => isset($state['unit_type'])
+                    ? strtoupper($state['unit_type'])
+                        . ' • ' . ucwords(str_replace('_', ' ', $state['sector_track'] ?? ''))
+                        . ' • Cat ' . ($state['taluka_category'] ?? '')
+                        . " (Cap {$state['capital_subsidy_pct']}% | Overall {$state['overall_ceiling_pct']}%)"
+                    : 'New Rate Rule'),
             Repeater::make('checklistItems')
                 ->relationship('checklistItems')
                 ->label('Document Checklist Template')
@@ -87,7 +93,9 @@ class SchemeResource extends Resource
                 ])
                 ->columns(3)
                 ->columnSpanFull()
-                ->collapsed(),
+                ->collapsed()
+                ->itemLabel(fn (array $state): ?string => ($state['name'] ?? 'New Checklist Item')
+                    . (! empty($state['category']) ? " ({$state['category']})" : '')),
         ]);
     }
 
@@ -103,7 +111,7 @@ class SchemeResource extends Resource
                 IconColumn::make('is_active')->boolean(),
             ])
             ->recordActions([
-                EditAction::make(),
+                EditAction::make()->modalWidth('5xl'),
                 DeleteAction::make()->visible(fn () => auth()->user()?->isSuperAdmin()),
             ]);
     }

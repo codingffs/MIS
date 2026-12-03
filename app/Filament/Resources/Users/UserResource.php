@@ -42,10 +42,12 @@ class UserResource extends Resource
             Select::make('role')
                 ->options(User::ROLES)
                 ->required()
+                ->live()
                 ->default(User::ROLE_FILE_EXECUTIVE),
             Select::make('client_id')
                 ->relationship('client', 'name')
                 ->label('Linked Client (for Client Portal role)')
+                ->visible(fn ($get) => $get('role') === User::ROLE_CLIENT)
                 ->searchable()
                 ->preload(),
             TextInput::make('password')

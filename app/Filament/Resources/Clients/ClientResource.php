@@ -82,7 +82,17 @@ class ClientResource extends Resource
                         ->relationship('district', 'name')
                         ->searchable()
                         ->preload()
-                        ->live(),
+                        ->live()
+                        ->afterStateUpdated(function ($state, callable $set, $get) {
+                            $talukaId = $get('taluka_id');
+                            if ($talukaId && $state) {
+                                $taluka = Taluka::find($talukaId);
+                                if ($taluka && (int) $taluka->district_id !== (int) $state) {
+                                    $set('taluka_id', null);
+                                    $set('taluka_category', null);
+                                }
+                            }
+                        }),
                     Select::make('taluka_id')
                         ->label('Taluka')
                         ->options(fn ($get) => $get('district_id')

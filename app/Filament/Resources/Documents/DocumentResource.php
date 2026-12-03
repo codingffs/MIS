@@ -64,11 +64,32 @@ class DocumentResource extends Resource
                         ->relationship('file', 'file_no')
                         ->searchable()
                         ->preload()
+                        ->live()
+                        ->afterStateUpdated(fn (callable $set) => $set('checklist_item_id', null))
                         ->required(),
                     Select::make('checklist_item_id')
-                        ->relationship('checklistItem', 'name')
+                        ->label('Checklist Item')
+                        ->options(function ($get) {
+                            $fileId = $get('file_id');
+                            if (! $fileId) {
+                                return [];
+                            }
+                            $schemeId = \App\Models\ClientFile::whereKey($fileId)->value('scheme_id');
+                            return $schemeId
+                                ? \App\Models\ChecklistItem::where('scheme_id', $schemeId)->orderBy('sort_order')->pluck('name', 'id')
+                                : [];
+                        })
+                        ->placeholder('Select File first')
                         ->searchable()
-                        ->preload(),
+                        ->live()
+                        ->afterStateUpdated(function ($state, callable $set, $get) {
+                            if ($state && blank($get('title'))) {
+                                $name = \App\Models\ChecklistItem::whereKey($state)->value('name');
+                                if ($name) {
+                                    $set('title', $name);
+                                }
+                            }
+                        }),
                     TextInput::make('title')->required()->maxLength(255),
                     Select::make('status')->options([
                         'pending' => 'Pending',

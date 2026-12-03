@@ -177,6 +177,8 @@ class ClientFileResource extends Resource
                                 ->columnSpanFull()
                                 ->columns(4)
                                 ->collapsed()
+                                ->itemLabel(fn (array $state): ?string => ($state['description'] ?? 'New Asset')
+                                    . (isset($state['amount']) && $state['amount'] !== '' ? ' — ₹' . number_format((float) $state['amount']) : ''))
                                 ->schema([
                                     Select::make('asset_head')->options([
                                         'factory_building' => 'Factory / Process Building (100%)',

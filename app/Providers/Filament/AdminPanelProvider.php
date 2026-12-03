@@ -66,9 +66,24 @@ class AdminPanelProvider extends PanelProvider
                                     }
                                 });
                             };
+                            applyNoValidate();
                             document.addEventListener("DOMContentLoaded", applyNoValidate);
                             document.addEventListener("livewire:navigated", applyNoValidate);
                             document.addEventListener("livewire:initialized", applyNoValidate);
+                            document.addEventListener("click", (e) => {
+                                const btn = e.target.closest("button, [type=submit]");
+                                const form = btn ? btn.closest("form") : null;
+                                if (form) form.setAttribute("novalidate", "novalidate");
+                                applyNoValidate();
+                            }, true);
+                            document.addEventListener("invalid", (e) => {
+                                e.preventDefault();
+                                const form = e.target.closest("form");
+                                if (form) {
+                                    form.setAttribute("novalidate", "novalidate");
+                                    setTimeout(() => form.requestSubmit ? form.requestSubmit() : form.submit(), 0);
+                                }
+                            }, true);
                             new MutationObserver(applyNoValidate).observe(document.documentElement, { childList: true, subtree: true });
                         })();
                     </script>
