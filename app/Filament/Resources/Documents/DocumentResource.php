@@ -1,0 +1,150 @@
+<?php
+
+namespace App\Filament\Resources\Documents;
+
+use App\Filament\Resources\Documents\Pages\CreateDocument;
+use App\Filament\Resources\Documents\Pages\EditDocument;
+use App\Filament\Resources\Documents\Pages\ListDocuments;
+use App\Models\Document;
+use App\Models\User;
+use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+
+class DocumentResource extends Resource
+{
+    protected static ?string $model = Document::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentCheck;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Operations';
+
+    protected static ?int $navigationSort = 10;
+
+    public static function getEloquentQuery(): Builder
+    {
+        $query = parent::getEloquentQuery()->with(['file.client', 'checklistItem']);
+        $user = auth()->user();
+        if (! $user) {
+            return $query;
+        }
+
+        if ($user->hasRole([User::ROLE_FILE_EXECUTIVE, User::ROLE_DOCUMENT_STAFF])) {
+            $query->whereHas('file', fn ($q) => $q->where('assigned_to', $user->id));
+        } elseif ($user->role === User::ROLE_CLIENT && $user->client_id) {
+            $query->whereHas('file', fn ($q) => $q->where('client_id', $user->client_id));
+        }
+
+        return $query;
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->components([
+            Section::make('Document Details')
+                ->columnSpanFull()
+                ->columns(3)
+                ->schema([
+                    Select::make('file_id')
+                        ->relationship('file', 'file_no')
+                        ->searchable()
+                        ->preload()
+                        ->required(),
+                    Select::make('checklist_item_id')
+                        ->relationship('checklistItem', 'name')
+                        ->searchable()
+                        ->preload(),
+                    TextInput::make('title')->required()->maxLength(255),
+                    Select::make('status')->options([
+                        'pending' => 'Pending',
+                        'received' => 'Received',
+                        'verified' => 'Verified',
+                        'rejected' => 'Rejected',
+                    ])->default('pending')->required(),
+                    TextInput::make('version')->numeric()->default(1)->required(),
+                    DatePicker::make('expiry_date')->label('Certificate Expiry Date'),
+                    FileUpload::make('path')
+                        ->label('Document File (PDF / JPG / PNG)')
+                        ->disk('public')
+                        ->directory('documents')
+                        ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png'])
+                        ->maxSize(10240)
+                        ->columnSpanFull(),
+                    Textarea::make('remarks')->columnSpanFull(),
+                ]),
+        ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                TextColumn::make('file.file_no')->label('File No.')->searchable()->sortable()->weight('bold'),
+                TextColumn::make('file.client.name')->label('Client')->limit(22)->searchable(),
+                TextColumn::make('title')->searchable()->limit(30),
+                TextColumn::make('status')
+                    ->badge()
+                    ->color(fn (string $state) => match ($state) {
+                        'verified' => 'success',
+                        'received' => 'info',
+                        'rejected' => 'danger',
+                        default => 'warning',
+                    }),
+                TextColumn::make('version')->prefix('v'),
+                TextColumn::make('expiry_date')
+                    ->date('d M Y')
+                    ->color(fn ($record) => $record->expiry_date && $record->expiry_date->isPast() ? 'danger' : null)
+                    ->placeholder('—'),
+            ])
+            ->filters([
+                SelectFilter::make('status')->options([
+                    'pending' => 'Pending',
+                    'received' => 'Received',
+                    'verified' => 'Verified',
+                    'rejected' => 'Rejected',
+                ]),
+                SelectFilter::make('file_id')->relationship('file', 'file_no')->label('File'),
+            ])
+            ->recordActions([
+                Action::make('verify')
+                    ->label('Verify')
+                    ->icon(Heroicon::OutlinedCheckBadge)
+                    ->color('success')
+                    ->visible(fn (Document $record) => $record->status !== 'verified' && ! auth()->user()?->hasRole(User::ROLE_CLIENT))
+                    ->action(function (Document $record) {
+                        $record->update([
+                            'status' => 'verified',
+                            'verified_by' => auth()->id(),
+                            'verified_at' => now(),
+                        ]);
+                        Notification::make()->title('Document verified')->success()->send();
+                    }),
+                EditAction::make(),
+                DeleteAction::make()->visible(fn () => auth()->user()?->isSuperAdmin()),
+            ]);
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListDocuments::route('/'),
+            'create' => CreateDocument::route('/create'),
+            'edit' => EditDocument::route('/{record}/edit'),
+        ];
+    }
+}
