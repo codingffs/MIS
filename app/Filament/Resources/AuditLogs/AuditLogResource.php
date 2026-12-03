@@ -22,6 +22,8 @@ class AuditLogResource extends Resource
 
     protected static ?int $navigationSort = 56;
 
+    protected static bool $shouldRegisterNavigation = false;
+
     public static function canAccess(): bool
     {
         return auth()->user()?->isPartnerOrAdmin() ?? false;
