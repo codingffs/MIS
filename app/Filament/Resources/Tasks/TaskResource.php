@@ -60,7 +60,7 @@ class TaskResource extends Resource
                 ->columns(4)
                 ->schema([
                     Select::make('file_id')
-                        ->relationship('file', 'file_no')
+                        ->relationship('file', 'file_no', fn ($query) => \App\Models\ClientFile::applyUserScope($query, auth()->user()))
                         ->searchable()
                         ->preload()
                         ->live()
@@ -87,9 +87,10 @@ class TaskResource extends Resource
         return $table
             ->defaultSort('due_on', 'asc')
             ->columns([
-                TextColumn::make('file.file_no')->label('File No.')->placeholder('General')->weight('bold'),
+                TextColumn::make('file.file_no')->label('File No.')->searchable()->placeholder('General')->weight('bold'),
+                TextColumn::make('file.client.name')->label('Client')->searchable()->placeholder('—')->limit(22),
                 TextColumn::make('title')->searchable(),
-                TextColumn::make('user.name')->label('Assigned To'),
+                TextColumn::make('user.name')->label('Assigned To')->searchable(),
                 TextColumn::make('priority')->badge()->color(fn (string $state) => match ($state) {
                     'high' => 'danger',
                     'medium' => 'warning',
@@ -130,7 +131,7 @@ class TaskResource extends Resource
                     ->label('Done')
                     ->icon(Heroicon::OutlinedCheck)
                     ->color('success')
-                    ->visible(fn (Task $record) => $record->done_on === null)
+                    ->visible(fn (Task $record) => $record->done_on === null && (int) $record->user_id === (int) auth()->id())
                     ->action(function (Task $record) {
                         $record->update(['done_on' => now()]);
                         Notification::make()->title('Task completed')->success()->send();

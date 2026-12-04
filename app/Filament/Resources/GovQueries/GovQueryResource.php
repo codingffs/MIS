@@ -67,7 +67,11 @@ class GovQueryResource extends Resource
                 ->columnSpanFull()
                 ->columns(3)
                 ->schema([
-                    Select::make('file_id')->relationship('file', 'file_no')->searchable()->preload()->required(),
+                    Select::make('file_id')
+                        ->relationship('file', 'file_no', fn ($query) => \App\Models\ClientFile::applyUserScope($query, auth()->user()))
+                        ->searchable()
+                        ->preload()
+                        ->required(),
                     TextInput::make('query_no')->required()->maxLength(32)->placeholder('e.g. Q-01'),
                     DatePicker::make('raised_on')->required()->default(now()),
                     TextInput::make('raised_by')->default('DIC / Officer')->required(),
@@ -91,10 +95,10 @@ class GovQueryResource extends Resource
             ->defaultSort('raised_on', 'asc')
             ->columns([
                 TextColumn::make('file.file_no')->label('File No.')->searchable()->sortable()->weight('bold'),
-                TextColumn::make('file.client.name')->label('Client')->limit(22),
-                TextColumn::make('query_no')->badge(),
+                TextColumn::make('file.client.name')->label('Client')->searchable()->sortable()->limit(24),
+                TextColumn::make('query_no')->searchable()->badge(),
                 TextColumn::make('raised_on')->date('d M Y')->sortable(),
-                TextColumn::make('raised_by'),
+                TextColumn::make('raised_by')->searchable(),
                 TextColumn::make('status')->badge()->color(fn (string $state) => match ($state) {
                     'closed' => 'success',
                     'replied' => 'info',

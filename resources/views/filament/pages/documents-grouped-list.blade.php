@@ -239,7 +239,7 @@
                                             Edit
                                         </a>
                                         @if(auth()->user()?->isSuperAdmin())
-                                            <button type="button" wire:click="deleteDocument({{ $doc->id }})" wire:confirm="Delete this document?" class="vgip-act-link" style="color: #dc2626; margin-right: 0;">
+                                            <button type="button" wire:click="confirmDelete({{ $doc->id }}, {{ \Illuminate\Support\Js::from($doc->title) }})" class="vgip-act-link" style="color: #dc2626; margin-right: 0;">
                                                 Delete
                                             </button>
                                         @endif
@@ -263,4 +263,37 @@
             {{ $files->links() }}
         </div>
     </div>
+
+    {{-- Delete Confirmation Modal --}}
+    @if($confirmingDeleteId)
+        <div style="position: fixed; inset: 0; z-index: 50; background: rgba(15, 23, 42, 0.5); display: flex; align-items: center; justify-content: center; padding: 16px;">
+            <div style="width: 100%; max-width: 420px; background: #ffffff; border-radius: 16px; padding: 28px 24px 24px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); position: relative; text-align: center;">
+                <button type="button" wire:click="cancelDelete" style="position: absolute; top: 14px; right: 16px; background: none; border: none; font-size: 18px; color: #94a3b8; cursor: pointer;">&times;</button>
+
+                <div style="width: 48px; height: 48px; margin: 0 auto 14px; border-radius: 9999px; background: #ffe4e6; display: flex; align-items: center; justify-content: center;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                        <path d="M10 11v6"></path>
+                        <path d="M14 11v6"></path>
+                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                    </svg>
+                </div>
+
+                <h3 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0;">Delete document</h3>
+                <p style="margin: 8px 0 0; font-size: 13.5px; color: #64748b;">
+                    Are you sure you would like to do this?
+                </p>
+
+                <div style="margin-top: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <button type="button" wire:click="cancelDelete" style="border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; border-radius: 9px; padding: 9px 16px; font-size: 13.5px; font-weight: 600; cursor: pointer;">
+                        Cancel
+                    </button>
+                    <button type="button" wire:click="deleteDocument" style="border: none; background: #e11d48; color: #ffffff; border-radius: 9px; padding: 9px 16px; font-size: 13.5px; font-weight: 600; cursor: pointer;">
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
 </x-filament-panels::page>

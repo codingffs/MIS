@@ -67,11 +67,12 @@ class ClaimResource extends Resource
                 ->schema([
                     Select::make('file_component_id')
                         ->label('File & Component')
-                        ->options(
-                            FileComponent::with('file.client')->get()->mapWithKeys(fn ($fc) => [
+                        ->options(fn () => FileComponent::with('file.client')
+                            ->whereHas('file', fn ($q) => \App\Models\ClientFile::applyUserScope($q, auth()->user()))
+                            ->get()
+                            ->mapWithKeys(fn ($fc) => [
                                 $fc->id => "{$fc->file?->file_no} ({$fc->file?->client?->name}) - " . strtoupper($fc->component),
-                            ])
-                        )
+                            ]))
                         ->searchable()
                         ->columnSpan(2)
                         ->required(),
@@ -103,14 +104,14 @@ class ClaimResource extends Resource
             ->defaultSort('due_date', 'asc')
             ->columns([
                 TextColumn::make('fileComponent.file.file_no')->label('File No.')->searchable()->sortable()->weight('bold'),
-                TextColumn::make('fileComponent.file.client.name')->label('Client')->limit(20),
-                TextColumn::make('fileComponent.component')->label('Component')->badge()->formatStateUsing(fn ($state) => strtoupper($state)),
+                TextColumn::make('fileComponent.file.client.name')->label('Client')->searchable()->sortable()->limit(24),
+                TextColumn::make('fileComponent.component')->label('Component')->searchable()->badge()->formatStateUsing(fn ($state) => strtoupper($state)),
                 TextColumn::make('claim_year')->label('Yr'),
                 TextColumn::make('due_date')->date('d M Y')->sortable(),
                 TextColumn::make('claimed_amt')->money('INR'),
                 TextColumn::make('sanctioned_amt')->money('INR'),
                 TextColumn::make('received_amt')->money('INR'),
-                TextColumn::make('utr')->label('UTR')->placeholder('—'),
+                TextColumn::make('utr')->label('UTR')->searchable()->placeholder('—'),
                 TextColumn::make('status')->badge()->color(fn (string $state) => match ($state) {
                     'received' => 'success',
                     'sanctioned' => 'info',

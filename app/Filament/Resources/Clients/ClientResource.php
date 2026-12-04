@@ -130,10 +130,10 @@ class ClientResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('name')->searchable()->sortable()->weight('bold'),
-                TextColumn::make('constitution')->toggleable(),
+                TextColumn::make('constitution')->searchable()->toggleable(),
                 TextColumn::make('gstin')->searchable(),
-                TextColumn::make('district.name')->label('District')->sortable(),
-                TextColumn::make('taluka.name')->label('Taluka')->sortable(),
+                TextColumn::make('district.name')->label('District')->searchable()->sortable(),
+                TextColumn::make('taluka.name')->label('Taluka')->searchable()->sortable(),
                 TextColumn::make('taluka_category')
                     ->label('Cat.')
                     ->badge()

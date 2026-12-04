@@ -21,6 +21,8 @@ class ListDocuments extends ListRecords
     public string $statusFilter = '';
     public int $perPage = 10;
     public array $expandedFiles = [];
+    public ?int $confirmingDeleteId = null;
+    public string $confirmingDeleteTitle = '';
 
     protected function getHeaderActions(): array
     {
@@ -69,14 +71,30 @@ class ListDocuments extends ListRecords
         Notification::make()->title("Verified: {$doc->title}")->success()->send();
     }
 
-    public function deleteDocument(int $documentId): void
+    public function confirmDelete(int $documentId, string $title = ''): void
     {
         if (! auth()->user()?->isSuperAdmin()) {
             return;
         }
+        $this->confirmingDeleteId = $documentId;
+        $this->confirmingDeleteTitle = $title;
+    }
 
-        $doc = Document::findOrFail($documentId);
+    public function cancelDelete(): void
+    {
+        $this->confirmingDeleteId = null;
+        $this->confirmingDeleteTitle = '';
+    }
+
+    public function deleteDocument(): void
+    {
+        if (! auth()->user()?->isSuperAdmin() || ! $this->confirmingDeleteId) {
+            return;
+        }
+
+        $doc = Document::findOrFail($this->confirmingDeleteId);
         $doc->delete();
+        $this->cancelDelete();
 
         Notification::make()->title('Document deleted')->success()->send();
     }

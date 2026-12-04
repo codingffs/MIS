@@ -97,12 +97,13 @@ class ReceiptResource extends Resource
             ->defaultSort('receipt_date', 'desc')
             ->columns([
                 TextColumn::make('receipt_no')->searchable()->sortable()->weight('bold'),
-                TextColumn::make('invoice.invoice_no')->label('Invoice')->placeholder('Advance'),
+                TextColumn::make('invoice.invoice_no')->label('Invoice')->searchable()->placeholder('Advance'),
                 TextColumn::make('client.name')->searchable()->limit(25),
+                TextColumn::make('file.file_no')->label('File No.')->searchable()->placeholder('—'),
                 TextColumn::make('amount')->money('INR')->sortable(),
                 TextColumn::make('receipt_date')->date('d M Y'),
                 TextColumn::make('mode')->badge(),
-                TextColumn::make('reference_no'),
+                TextColumn::make('reference_no')->searchable(),
             ])
             ->recordActions([
                 EditAction::make(),

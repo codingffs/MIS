@@ -267,6 +267,20 @@ class ClientFile extends Model
         return $this->hasMany(Receipt::class, 'file_id');
     }
 
+    public static function applyUserScope(\Illuminate\Database\Eloquent\Builder $query, ?User $user): \Illuminate\Database\Eloquent\Builder
+    {
+        if (! $user) {
+            return $query;
+        }
+        if ($user->hasRole([User::ROLE_FILE_EXECUTIVE, User::ROLE_DOCUMENT_STAFF])) {
+            return $query->where('assigned_to', $user->id);
+        }
+        if ($user->role === User::ROLE_CLIENT && $user->client_id) {
+            return $query->where('client_id', $user->client_id);
+        }
+        return $query;
+    }
+
     public function daysInCurrentStage(): int
     {
         if (! $this->stage_entered_at) {

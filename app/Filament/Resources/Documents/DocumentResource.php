@@ -61,7 +61,7 @@ class DocumentResource extends Resource
                 ->columns(3)
                 ->schema([
                     Select::make('file_id')
-                        ->relationship('file', 'file_no')
+                        ->relationship('file', 'file_no', fn ($query) => \App\Models\ClientFile::applyUserScope($query, auth()->user()))
                         ->searchable()
                         ->preload()
                         ->live()
@@ -97,7 +97,30 @@ class DocumentResource extends Resource
                         'verified' => 'Verified',
                         'rejected' => 'Rejected',
                     ])->default('pending')->required(),
-                    TextInput::make('version')->numeric()->default(1)->required(),
+                    TextInput::make('version')
+                        ->numeric()
+                        ->default(1)
+                        ->minValue(1)
+                        ->required()
+                        ->rule(function ($get, ?Document $record) {
+                            return function (string $attribute, $value, \Closure $fail) use ($get, $record) {
+                                $fileId = $get('file_id');
+                                $checklistItemId = $get('checklist_item_id');
+                                if (! $fileId || ! $checklistItemId || $value === null) {
+                                    return;
+                                }
+
+                                $exists = Document::where('file_id', $fileId)
+                                    ->where('checklist_item_id', $checklistItemId)
+                                    ->where('version', (int) $value)
+                                    ->when($record, fn ($q) => $q->where('id', '!=', $record->id))
+                                    ->exists();
+
+                                if ($exists) {
+                                    $fail("This Checklist Item with Version v{$value} already exists for this File. Please enter a different version.");
+                                }
+                            };
+                        }),
                     DatePicker::make('expiry_date')->label('Certificate Expiry Date'),
                     FileUpload::make('path')
                         ->label('Document File (PDF / JPG / PNG)')

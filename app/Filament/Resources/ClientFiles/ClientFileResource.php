@@ -266,7 +266,7 @@ class ClientFileResource extends Resource
             ->columns([
                 TextColumn::make('file_no')->searchable()->sortable()->weight('bold'),
                 TextColumn::make('client.name')->searchable()->sortable()->limit(28),
-                TextColumn::make('taluka.name')->label('Taluka')->toggleable(),
+                TextColumn::make('taluka.name')->label('Taluka')->searchable()->toggleable(),
                 TextColumn::make('taluka_category')->label('Cat.')->badge()
                     ->color(fn (string $state) => $state === 'A' ? 'success' : 'info'),
                 TextColumn::make('unit_type')->badge()->formatStateUsing(fn (string $state) => strtoupper($state)),

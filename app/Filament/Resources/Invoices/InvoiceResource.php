@@ -77,7 +77,7 @@ class InvoiceResource extends Resource
             ->columns([
                 TextColumn::make('invoice_no')->searchable()->sortable()->weight('bold'),
                 TextColumn::make('client.name')->searchable()->limit(25),
-                TextColumn::make('file.file_no')->label('File No.')->placeholder('—'),
+                TextColumn::make('file.file_no')->label('File No.')->searchable()->placeholder('—'),
                 TextColumn::make('invoice_date')->date('d M Y'),
                 TextColumn::make('total_amount')->money('INR')->sortable(),
                 TextColumn::make('paid_amount')
