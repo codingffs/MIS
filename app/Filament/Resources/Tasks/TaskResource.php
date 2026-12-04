@@ -65,11 +65,18 @@ class TaskResource extends Resource
                         ->preload()
                         ->live()
                         ->afterStateUpdated(function ($state, callable $set) {
-                            if ($state && ($assignedTo = \App\Models\ClientFile::whereKey($state)->value('assigned_to'))) {
+                            if (auth()->user()?->isSuperAdmin() && $state && ($assignedTo = \App\Models\ClientFile::whereKey($state)->value('assigned_to'))) {
                                 $set('user_id', $assignedTo);
                             }
                         }),
-                    Select::make('user_id')->relationship('user', 'name')->searchable()->preload()->required()->default(fn () => auth()->id()),
+                    Select::make('user_id')
+                        ->relationship('user', 'name', fn ($query) => auth()->user()?->isSuperAdmin() ? $query : $query->whereKey(auth()->id()))
+                        ->searchable()
+                        ->preload()
+                        ->required()
+                        ->default(fn () => auth()->id())
+                        ->disabled(fn () => ! auth()->user()?->isSuperAdmin())
+                        ->dehydrated(),
                     Select::make('priority')->options([
                         'low' => 'Low',
                         'medium' => 'Medium',
